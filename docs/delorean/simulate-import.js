@@ -11,9 +11,9 @@ const ACTION_DELAY = 150; // ms between actions — increase if app is slow
 // Only keys present in each object will be filled; others are skipped.
 
 const IMPORT_DATA = [
-  { TLP: "12345", Hours: "2.0", Description: "Development work on authentication feature" },
-  { TLP: "12345", DLG: "67890", QAN: "11111", Hours: "1.5", Description: "Code review and testing" },
-  { TLP: "99999", PRJ: "ABC01", Hours: "0.5", Description: "Team standup", Product: "Core" },
+  { TLP: "4", Hours: "2.0", Description: "Development work on authentication feature" },
+  { TLP: "13", DLG: "336686", QAN: "11111", Hours: "1.5" },
+  { TLP: "16", PRJ: "ABC01", Hours: "0.5", Description: "Team standup", Product: "Core" },
 ];
 
 // ─── Field Order ─────────────────────────────────────────────────────────────
