@@ -45,7 +45,7 @@ function sleep(ms) {
  */
 function findInputByLabel(fieldName) {
   // Search all label elements
-  const labels = Array.from(document.querySelectorAll("label, th, [class*='label'], [class*='field-name']"));
+  const labels = Array.from(document.querySelectorAll("label, th, [class*='label'], [class*='field-name']")).reverse();
   for (const label of labels) {
     if (label.textContent.trim() === fieldName) {
       // Try label[for=] association
