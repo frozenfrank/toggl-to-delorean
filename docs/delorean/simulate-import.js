@@ -68,33 +68,14 @@ function getVisibleInputs() {
  */
 function buildFieldMap() {
   const fieldMap = {};
-  const usedFallback = [];
 
   for (const fieldName of FIELD_ORDER) {
     const byId = findInputById(fieldName);
     if (byId) {
       fieldMap[fieldName] = byId;
     } else {
-      usedFallback.push(fieldName);
+      warn(`Could not locate field ${fieldName}`)
     }
-  }
-
-  // Positional fallback for fields not found by label
-  if (usedFallback.length > 0) {
-    warn("Could not find by label, attempting positional fallback for:", usedFallback);
-    const visibleInputs = getVisibleInputs();
-    // Remove inputs already mapped
-    const mappedInputs = new Set(Object.values(fieldMap));
-    const unmappedInputs = visibleInputs.filter(el => !mappedInputs.has(el));
-
-    usedFallback.forEach((fieldName, i) => {
-      if (unmappedInputs[i]) {
-        warn(`  Positional fallback: "${fieldName}" -> input[${i}] (${unmappedInputs[i].outerHTML.slice(0, 80)})`);
-        fieldMap[fieldName] = unmappedInputs[i];
-      } else {
-        warn(`  No input found for field "${fieldName}" (positional index ${i} out of range)`);
-      }
-    });
   }
 
   return fieldMap;
