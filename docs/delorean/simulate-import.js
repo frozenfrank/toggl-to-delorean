@@ -204,16 +204,16 @@ async function runImport() {
   log(`Starting import of ${IMPORT_DATA.length} records...`);
 
   // Build field map once (assumes form stays open and fields don't change)
-  const fieldMap = buildFieldMap();
+  let fieldMap = buildFieldMap();
   const detectedFields = Object.keys(fieldMap);
   log(`Detected fields: ${detectedFields.join(", ")}`);
 
   for (let i = 0; i < IMPORT_DATA.length; i++) {
     const record = IMPORT_DATA[i];
-    log(`Record ${i + 1} / ${IMPORT_DATA.length}:`, record);
-    // Rebuild field map each record in case the form re-renders after Next
-    const currentFieldMap = i === 0 ? fieldMap : buildFieldMap();
-    await enterRecord(record, currentFieldMap);
+    fieldMap = buildFieldMap();
+    log(`Record ${i + 1} / ${IMPORT_DATA.length}:`, record, fieldMap);
+    // Rebuild field map each record since each new line creates new inputs
+    await enterRecord(record, fieldMap);
   }
 
   log("Import complete!");
