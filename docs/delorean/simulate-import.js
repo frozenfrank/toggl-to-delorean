@@ -40,38 +40,12 @@ function sleep(ms) {
 // ─── Field Detection ─────────────────────────────────────────────────────────
 
 /**
- * Strategy A: find an input by searching for a label whose text matches fieldName.
- * Tries label[for=], then parent/sibling traversal.
+ * Responsible for locating the HTML input corresponding to fieldName.
+ * Currently, it will only ever return the last inputs on the screen, even if a different timecard is expanded.
  */
-function findInputByLabel(fieldName) {
-  // Search all label elements
-  const labels = Array.from(document.querySelectorAll("label, th, [class*='label'], [class*='field-name']")).reverse();
-  for (const label of labels) {
-    if (label.textContent.trim() === fieldName) {
-      // Try label[for=] association
-      if (label.htmlFor) {
-        const input = document.getElementById(label.htmlFor);
-        if (input) return input;
-      }
-      // Try sibling input
-      const sibling = label.nextElementSibling;
-      if (sibling && (sibling.tagName === "INPUT" || sibling.tagName === "TEXTAREA")) {
-        return sibling;
-      }
-      // Try sibling container that contains an input
-      if (sibling) {
-        const nested = sibling.querySelector("input, textarea");
-        if (nested) return nested;
-      }
-      // Try parent container's input (excluding the label itself)
-      const parent = label.parentElement;
-      if (parent) {
-        const inputs = parent.querySelectorAll("input:not([type='hidden']):not([type='button']):not([type='submit']), textarea");
-        if (inputs.length === 1) return inputs[0];
-      }
-    }
-  }
-  return null;
+function findInputById(fieldName) {
+  const inputs = document.querySelectorAll(`#${fieldName.toLowerCase()}-field`);
+  return inputs[inputs.length-1];
 }
 
 /**
@@ -97,9 +71,9 @@ function buildFieldMap() {
   const usedFallback = [];
 
   for (const fieldName of FIELD_ORDER) {
-    const byLabel = findInputByLabel(fieldName);
-    if (byLabel) {
-      fieldMap[fieldName] = byLabel;
+    const byId = findInputById(fieldName);
+    if (byId) {
+      fieldMap[fieldName] = byId;
     } else {
       usedFallback.push(fieldName);
     }
