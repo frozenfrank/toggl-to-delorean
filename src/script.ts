@@ -1,5 +1,5 @@
 import Papa, { ParseResult } from 'papaparse';
-import { renderSummaryCharts, renderTimePeriodBarChart } from './charts';
+import { renderPeriodBarCharts, renderSummaryCharts } from './charts';
 import { getElementById } from './helper';
 import { updateDataStatus, updateDataStatusMissingColumns } from './import-data';
 import { DateValue, TimeScale } from './model/types';
@@ -9,6 +9,7 @@ import { buildTimecardReportElement } from './report';
 import { buildTlpAuditElement, SEVERITY_PRESENTATION } from './tlp-audit-report';
 import { PapaParseCSVResult, TimeEntry, TimeEntryData, TogglExportTimeEntry } from './time-entry/time-entry';
 import { convertApiDataToTimeEntryData, convertParsedCsvToTimeEntryData, findMissingRequiredColumns } from './time-entry/time-entry-processing';
+import { analyzeTimeEntry } from './time-entry/analysis';
 import { filterTimeEntriesByDateRange, prepareTimecardEntries } from './time-entry/timecard-grouping';
 import { auditTlpCodes, mostSevereSeverity, TlpAuditSeverity } from './time-entry/tlp-audit';
 import { getTimeEntries } from './toggl/access';
@@ -30,6 +31,7 @@ const SHOW_ALL_DESC_ID = 'showAllDescriptionsSwitch';
 const REQUIRE_BILLABLE_ID = 'requireBillableSwitch';
 const GROUP_BY_XDS_ID = 'groupByXdsSwitch';
 const GROUP_BY_TLP_ID = 'groupByTlpSwitch';
+const PERCENT_STACKED_ID = 'percentStackedSwitch';
 const NEXT_DAY_BUTTON_ID = 'nextDayButton';
 const PREV_DAY_BUTTON_ID = 'prevDayButton';
 const PREV_NEXT_LABEL_CLASS = 'prevNextLabel';
@@ -209,6 +211,7 @@ async function processTimeEntryData(timeEntryData: TimeEntryData<any>): Promise<
     if (entry.clientName) allClients.add(entry.clientName);
 
     entry._computedDates = prepareComputedDateValues(entry.start);
+    entry._analysis = analyzeTimeEntry(entry);
     allDates.set(+entry._computedDates.day, entry._computedDates.day);
     allWeeks.set(+entry._computedDates.week, entry._computedDates.week);
     allMonths.set(+entry._computedDates.month, entry._computedDates.month);
@@ -586,6 +589,7 @@ document.addEventListener('keydown', (e) => {
     case 'b':  requireBillableSwitch.click();      break;
     case 'l':  groupByTlpSwitch.click();           break;
     case 'x':  groupByXdsSwitch.click();           break;
+    case 'c':  percentStackedSwitch.click();       break;
     case 't':  void incrementTimeScale(false);     break;
 
     case 'o':  void setTimeScale(1);               break;
@@ -659,7 +663,11 @@ groupByXdsSwitch.addEventListener('change', () => void renderTimecardReport());
 const groupByTlpSwitch = getElementById<WaSwitch>(GROUP_BY_TLP_ID);
 groupByTlpSwitch.addEventListener('change', () => void renderTimecardReport());
 
-const switchSettings = [showAllDescSwitch, requireBillableSwitch, groupByXdsSwitch, groupByTlpSwitch];
+// Allow plotting the stacked type charts as each period's 0-100% composition
+const percentStackedSwitch = getElementById<WaSwitch>(PERCENT_STACKED_ID);
+percentStackedSwitch.addEventListener('change', () => void renderTimecardReport());
+
+const switchSettings = [showAllDescSwitch, requireBillableSwitch, groupByXdsSwitch, groupByTlpSwitch, percentStackedSwitch];
 
 function saveSwitchSettings() {
   try {
@@ -703,10 +711,11 @@ async function renderTimecardReport(): Promise<void> {
 
   await Promise.all([
     renderSummaryCharts(filteredData),
-    renderTimePeriodBarChart({
+    renderPeriodBarCharts({
       allFiltered: allFilteredForBars,
       timeScale,
       activePeriodValue,
+      stackAsPercent: percentStackedSwitch.checked,
       uniqueDayValues:   interpretedTimeData.uniqueDayValues,
       uniqueWeekValues:  interpretedTimeData.uniqueWeekValues,
       uniqueMonthValues: interpretedTimeData.uniqueMonthValues,

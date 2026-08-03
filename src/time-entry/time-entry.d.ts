@@ -1,5 +1,6 @@
 import type { ParseMeta, ParseResult } from "papaparse";
 import { ISO10DateString } from "../model/types";
+import type { TimeEntryAnalysis } from "./analysis";
 
 // ### Unified Time Entry Type ###
 
@@ -28,6 +29,9 @@ export interface TimeEntry<T = unknown> {
     week: Date;
     month: Date;
   };
+
+  /** Additional analysis layered on top of the raw data. */
+  _analysis?: TimeEntryAnalysis;
 }
 
 /** TimeEntry's grouped by several relevant fields */
